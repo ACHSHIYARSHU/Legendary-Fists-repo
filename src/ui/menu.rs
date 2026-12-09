@@ -14,10 +14,10 @@ pub struct MenuSelection(usize);
 
 const ITEM_COUNT: usize = 3;
 
-const CONTROLS_TEXT: &str = "A / D  move     W  jump     S  crouch     L  block\n\
-J  light punch     K  heavy punch     U  light kick     I  heavy kick\n\
-Hold S with an attack for low techniques; attack in the air for jump kicks.\n\
-Chain a connected jab or body punch into a heavier technique.";
+const CONTROLS_TEXT: &str = "A / D  move     W  jump     S  crouch     L  block (tap just before a hit to parry)\n\
+J  light punch     K  heavy punch     U  light kick     I  heavy kick     E  special (Ki)\n\
+Forward / back + kick: axe, side, hook and spinning back kicks.   S + attack: low techniques.\n\
+Specials: E  Iron Side Kick (25)   fwd+E  Dragon's Flight (50)   back+E  Whirlwind (50)   S+E  Five-Kick (75)";
 
 pub fn setup_menu(mut commands: Commands) {
     commands.insert_resource(MenuSelection::default());
@@ -37,9 +37,18 @@ pub fn setup_menu(mut commands: Commands) {
         ))
         .with_children(|root| {
             root.spawn((Text::new("LEGENDARY FISTS"), font(84.0), TextColor(GOLD)));
-            root.spawn((Text::new("T A N G   S O O   D O"), font(30.0), TextColor(TEXT)));
             root.spawn((
-                Node { width: px(420), height: px(4), margin: UiRect::vertical(px(18)), ..default() },
+                Text::new("T A N G   S O O   D O"),
+                font(30.0),
+                TextColor(TEXT),
+            ));
+            root.spawn((
+                Node {
+                    width: px(420),
+                    height: px(4),
+                    margin: UiRect::vertical(px(18)),
+                    ..default()
+                },
                 BackgroundColor(Color::srgb(0.7, 0.12, 0.14)),
             ));
             for i in 0..ITEM_COUNT {
@@ -50,7 +59,10 @@ pub fn setup_menu(mut commands: Commands) {
                 font(17.0),
                 TextColor(MUTED),
                 TextLayout::justify(Justify::Center),
-                Node { margin: UiRect::top(px(40)), ..default() },
+                Node {
+                    margin: UiRect::top(px(40)),
+                    ..default()
+                },
             ));
             root.spawn((
                 Text::new("W / S select     A / D change     Enter confirm"),
@@ -100,7 +112,11 @@ pub fn update_menu(
             _ => "Quit".to_string(),
         };
         let selected = item.0 == selection.0;
-        text.0 = if selected { format!("> {label} <") } else { label };
+        text.0 = if selected {
+            format!("> {label} <")
+        } else {
+            label
+        };
         color.0 = if selected { GOLD } else { TEXT };
     }
 }
