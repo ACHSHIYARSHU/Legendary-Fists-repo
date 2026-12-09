@@ -254,7 +254,12 @@ pub fn draw_fighters(mut gizmos: Gizmos, fighters: Query<&Fighter>, library: Res
     for fighter in &fighters {
         let colors = palette(fighter.side);
         let pose = pose_for(fighter, &library);
-        let to_world = |p: Vec2| Vec2::new(fighter.pos.x + p.x * fighter.facing, fighter.pos.y + p.y);
+        // A knocked-down fighter near a wall falls the other way so the body stays on screen.
+        let mut facing = fighter.facing;
+        if matches!(fighter.state, FighterState::Knockout) && (fighter.pos.x - facing * 160.0).abs() > 630.0 {
+            facing = -facing;
+        }
+        let to_world = |p: Vec2| Vec2::new(fighter.pos.x + p.x * facing, fighter.pos.y + p.y);
         let mut line = |a: Vec2, b: Vec2, c: Color| gizmos.line_2d(to_world(a), to_world(b), c);
 
         // Rear limbs first (darker) so the lead side reads as closer to the camera.
