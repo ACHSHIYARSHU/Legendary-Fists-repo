@@ -113,8 +113,10 @@ fn spawn_camera(mut commands: Commands) {
     commands.spawn((
         Camera2d,
         Projection::Orthographic(OrthographicProjection {
-            scaling_mode: ScalingMode::FixedVertical {
-                viewport_height: 720.0,
+            // Always show the full 1280x720 stage, letterboxing narrower or taller windows.
+            scaling_mode: ScalingMode::AutoMin {
+                min_width: 1280.0,
+                min_height: 720.0,
             },
             ..OrthographicProjection::default_2d()
         }),
