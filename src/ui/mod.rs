@@ -10,7 +10,10 @@ pub const TEXT: Color = Color::srgb(0.92, 0.9, 0.86);
 pub const MUTED: Color = Color::srgb(0.6, 0.58, 0.55);
 
 pub fn font(size: f32) -> TextFont {
-    TextFont { font_size: FontSize::Px(size), ..default() }
+    TextFont {
+        font_size: FontSize::Px(size),
+        ..default()
+    }
 }
 
 /// Scales the UI with window height so the layout matches the fixed 720-unit world view.

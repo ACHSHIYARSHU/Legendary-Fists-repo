@@ -50,11 +50,19 @@ fn game_plugin(app: &mut App) {
         .add_systems(Update, ui::scale_ui)
         // Main menu.
         .add_systems(OnEnter(AppState::MainMenu), ui::menu::setup_menu)
-        .add_systems(Update, ui::menu::update_menu.run_if(in_state(AppState::MainMenu)))
+        .add_systems(
+            Update,
+            ui::menu::update_menu.run_if(in_state(AppState::MainMenu)),
+        )
         // Fight setup / teardown.
         .add_systems(
             OnEnter(AppState::Fight),
-            (game::start_match, arena::spawn_dojo, fighters::spawn_fighters, ui::hud::setup_hud),
+            (
+                game::start_match,
+                arena::spawn_dojo,
+                fighters::spawn_fighters,
+                ui::hud::setup_hud,
+            ),
         )
         .add_systems(OnExit(AppState::Fight), game::end_match)
         // Fixed-rate combat simulation.
@@ -64,7 +72,11 @@ fn game_plugin(app: &mut App) {
                 combat::systems::tick_hit_stop,
                 (
                     (input::player_intent, ai::ai_intent).run_if(game::round_active),
-                    (fighters::control, fighters::physics, combat::systems::detect_hits)
+                    (
+                        fighters::control,
+                        fighters::physics,
+                        combat::systems::detect_hits,
+                    )
                         .chain()
                         .run_if(game::simulation_running),
                 )
@@ -78,12 +90,18 @@ fn game_plugin(app: &mut App) {
         .add_systems(
             Update,
             (
-                input::buffer_player_presses.run_if(game::round_active).run_if(game::not_paused),
+                input::buffer_player_presses
+                    .run_if(game::round_active)
+                    .run_if(game::not_paused),
                 game::handle_pause,
                 game::update_match,
                 combat::systems::age_sparks,
                 animation::toggle_hitboxes,
-                (animation::draw_fighters, animation::draw_sparks, animation::draw_hitboxes),
+                (
+                    animation::draw_fighters,
+                    animation::draw_sparks,
+                    animation::draw_hitboxes,
+                ),
                 (ui::hud::collect_hits, ui::hud::update_hud).chain(),
             )
                 .chain()
@@ -95,7 +113,9 @@ fn spawn_camera(mut commands: Commands) {
     commands.spawn((
         Camera2d,
         Projection::Orthographic(OrthographicProjection {
-            scaling_mode: ScalingMode::FixedVertical { viewport_height: 720.0 },
+            scaling_mode: ScalingMode::FixedVertical {
+                viewport_height: 720.0,
+            },
             ..OrthographicProjection::default_2d()
         }),
     ));

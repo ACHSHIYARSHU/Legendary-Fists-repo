@@ -18,8 +18,13 @@ pub const ROUND_OVER_SECONDS: f32 = 3.0;
 pub enum MatchPhase {
     Intro,
     Fighting,
-    RoundOver { winner: Option<Side>, by_knockout: bool },
-    MatchOver { winner: Option<Side> },
+    RoundOver {
+        winner: Option<Side>,
+        by_knockout: bool,
+    },
+    MatchOver {
+        winner: Option<Side>,
+    },
 }
 
 #[derive(Resource, Debug, Clone)]
@@ -34,7 +39,13 @@ pub struct MatchState {
 
 impl Default for MatchState {
     fn default() -> Self {
-        Self { round: 1, wins: [0, 0], timer: ROUND_SECONDS, phase: MatchPhase::Intro, phase_time: 0.0 }
+        Self {
+            round: 1,
+            wins: [0, 0],
+            timer: ROUND_SECONDS,
+            phase: MatchPhase::Intro,
+            phase_time: 0.0,
+        }
     }
 }
 
@@ -94,12 +105,25 @@ pub fn end_match(mut commands: Commands, mut time: ResMut<Time<Virtual>>) {
     time.unpause();
 }
 
-type FighterQuery<'w, 's> =
-    Query<'w, 's, (&'static mut Fighter, &'static mut Intent, &'static mut InputBuffer, Option<&'static mut AiBrain>)>;
+type FighterQuery<'w, 's> = Query<
+    'w,
+    's,
+    (
+        &'static mut Fighter,
+        &'static mut Intent,
+        &'static mut InputBuffer,
+        Option<&'static mut AiBrain>,
+    ),
+>;
 
-fn reset_fighters(fighters: &mut FighterQuery, hit_stop: &mut HitStop, sparks: &mut Sparks) {
+fn reset_fighters(
+    fighters: &mut FighterQuery,
+    hit_stop: &mut HitStop,
+    sparks: &mut Sparks,
+    keep_ki: bool,
+) {
     for (mut fighter, mut intent, mut buffer, brain) in fighters.iter_mut() {
-        fighter.reset();
+        fighter.reset(keep_ki);
         *intent = Intent::default();
         buffer.clear();
         if let Some(mut brain) = brain {
@@ -138,7 +162,10 @@ pub fn update_match(
                 if let Some(side) = winner {
                     state.wins[side.index()] += 1;
                 }
-                state.set_phase(MatchPhase::RoundOver { winner, by_knockout: knockout });
+                state.set_phase(MatchPhase::RoundOver {
+                    winner,
+                    by_knockout: knockout,
+                });
                 for (_, mut intent, mut buffer, _) in fighters.iter_mut() {
                     *intent = Intent::default();
                     buffer.clear();
@@ -152,7 +179,7 @@ pub fn update_match(
                 } else {
                     state.round += 1;
                     state.timer = ROUND_SECONDS;
-                    reset_fighters(&mut fighters, &mut hit_stop, &mut sparks);
+                    reset_fighters(&mut fighters, &mut hit_stop, &mut sparks, true);
                     state.set_phase(MatchPhase::Intro);
                 }
             }
@@ -160,7 +187,7 @@ pub fn update_match(
         MatchPhase::MatchOver { .. } => {
             if keys.just_pressed(KeyCode::Enter) {
                 *state = MatchState::default();
-                reset_fighters(&mut fighters, &mut hit_stop, &mut sparks);
+                reset_fighters(&mut fighters, &mut hit_stop, &mut sparks, false);
             } else if keys.just_pressed(KeyCode::Escape) {
                 next_state.set(AppState::MainMenu);
             }

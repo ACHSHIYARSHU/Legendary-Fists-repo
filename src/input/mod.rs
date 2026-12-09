@@ -20,6 +20,7 @@ pub struct Controls {
     pub heavy_punch: KeyCode,
     pub light_kick: KeyCode,
     pub heavy_kick: KeyCode,
+    pub special: KeyCode,
 }
 
 impl Default for Controls {
@@ -34,17 +35,19 @@ impl Default for Controls {
             heavy_punch: KeyCode::KeyK,
             light_kick: KeyCode::KeyU,
             heavy_kick: KeyCode::KeyI,
+            special: KeyCode::KeyE,
         }
     }
 }
 
 impl Controls {
-    pub fn attack_bindings(&self) -> [(KeyCode, AttackButton); 4] {
+    pub fn attack_bindings(&self) -> [(KeyCode, AttackButton); 5] {
         [
             (self.light_punch, AttackButton::LightPunch),
             (self.heavy_punch, AttackButton::HeavyPunch),
             (self.light_kick, AttackButton::LightKick),
             (self.heavy_kick, AttackButton::HeavyKick),
+            (self.special, AttackButton::Special),
         ]
     }
 }
@@ -66,7 +69,10 @@ impl InputBuffer {
 
     /// Removes and returns the result for the oldest press that `matcher` accepts.
     /// Presses the matcher rejects are left in place until they expire.
-    pub fn take_matching<T>(&mut self, mut matcher: impl FnMut(AttackButton) -> Option<T>) -> Option<T> {
+    pub fn take_matching<T>(
+        &mut self,
+        mut matcher: impl FnMut(AttackButton) -> Option<T>,
+    ) -> Option<T> {
         let (index, result) = self
             .entries
             .iter()
@@ -127,6 +133,7 @@ pub fn player_intent(
             jump: keys.pressed(controls.jump),
             crouch: keys.pressed(controls.crouch),
             block: keys.pressed(controls.block),
+            no_parry: false,
         };
     }
 }
